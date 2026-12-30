@@ -120,7 +120,73 @@ def get_composition():
             print(f"Composition for SPK ID {spk_id}:")
             print(composition)
             return jsonify({"status": "success", "data": composition})
+def get_fixed_mining_instructions(asteroid_type):
 
+    instructions = {
+        "C-type": [
+            "1. Analyse the asteroid's orbit and determine a suitable mission trajectory.",
+            "2. Conduct remote sensing to identify carbonaceous materials and possible water-bearing minerals.",
+            "3. Deploy robotic spacecraft equipped with cameras and spectrometers.",
+            "4. Use low-impact excavation techniques to collect surface and subsurface samples.",
+            "5. Extract and process water-bearing materials in a controlled environment.",
+            "6. Store collected samples securely for scientific analysis and future resource utilization."
+        ],
+
+        "S-type": [
+            "1. Calculate the safest spacecraft trajectory and rendezvous conditions.",
+            "2. Survey the asteroid to identify silicate minerals and metal-rich regions.",
+            "3. Deploy robotic exploration equipment to map the surface.",
+            "4. Use robotic drilling and controlled excavation for sample collection.",
+            "5. Separate useful minerals using suitable processing technologies.",
+            "6. Store and transport extracted materials using secure containment systems."
+        ],
+
+        "X-type": [
+            "1. Analyse the asteroid's orbital characteristics and mission accessibility.",
+            "2. Perform remote sensing to identify potential metal-rich regions.",
+            "3. Deploy robotic spacecraft for detailed surface mapping.",
+            "4. Use controlled robotic excavation and sample collection.",
+            "5. Evaluate metal composition through onboard spectroscopy and laboratory analysis.",
+            "6. Process and store verified valuable materials using suitable containment systems."
+        ]
+    }
+
+    return "<br>".join(instructions.get(
+        asteroid_type,
+        ["Asteroid classification unavailable. Further scientific analysis is required."]
+    ))
+    def get_fixed_mining_recommendations(asteroid_type):
+
+    recommendations = {
+        "C-type": [
+            "Recommended technology: Robotic drilling and sampling systems.",
+            "Resource focus: Water-bearing minerals and carbonaceous compounds.",
+            "Processing: Thermal extraction and water purification.",
+            "Exploration: Spectrometers and remote sensing instruments.",
+            "Priority: Identify volatile resources while minimizing material loss."
+        ],
+
+        "S-type": [
+            "Recommended technology: Robotic excavation and mineral separation systems.",
+            "Resource focus: Silicate minerals and metal-bearing materials.",
+            "Processing: Crushing, sorting and material separation.",
+            "Exploration: Imaging systems and mineral spectroscopy.",
+            "Priority: Efficient sample collection and mineral characterization."
+        ],
+
+        "X-type": [
+            "Recommended technology: Robotic excavation and precision sampling systems.",
+            "Resource focus: Potential metal-rich deposits.",
+            "Processing: Magnetic separation and material analysis where appropriate.",
+            "Exploration: Spectroscopy and high-resolution surface mapping.",
+            "Priority: Verify metal concentrations before considering extraction."
+        ]
+    }
+
+    return "<br>".join(recommendations.get(
+        asteroid_type,
+        ["No specific recommendation available until asteroid composition is verified."]
+    ))
 @app.route("/analyze", methods=["POST"])
 def analyze():
     global predicted_class_label
@@ -402,21 +468,15 @@ def analyze():
                        "total_value_display": total_value_display
                     }
 
-            # Generate mining instructions
-            mining_prompt = (
-                 f"Provide a detailed step-by-step guide for safely traveling to and mining an asteroid based on the following details:\n"
-                 f"{asteroid_details}\n"
-                 "Provide short and precise steps"
-            )
-            mining_instructions_text = format_response(generate_response(mining_prompt, max_tokens=300))
+            # Generate fixed mining instructions
+mining_instructions_text = get_fixed_mining_instructions(
+    decoded_class
+)
 
-            # Generate mining recommendation
-            recommendation_prompt = (
-                f"Based on the provided asteroid details, recommend the best methods and technologies for mining:\n"
-                f"{asteroid_details}\n"
-                "Suggest the best technologies and methods for efficient mining."
-            )
-            mining_recommendation_text = format_response(generate_response(recommendation_prompt, max_tokens=300))
+# Generate fixed mining recommendations
+mining_recommendation_text = get_fixed_mining_recommendations(
+    decoded_class
+)
             return render_template(
                 "index.html",
                 asteroid_details=asteroid_details,
